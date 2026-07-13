@@ -1,0 +1,61 @@
+# Scratch / EDA artifacts — never commit (huge; contains a 36 GB csv.gz)
+notebooks/eda_outputs/
+council/
+research/
+_cell4.txt
+*.csv.gz
+*.f16
+
+# Data — never commit the FREUID dataset (non-commercial license, 17.58 GB)
+data/
+!data/README.md
+*.jpg
+*.jpeg
+*.png
+!report/**/*.png
+
+# Model weights (baked into Docker image instead; large binaries)
+models/
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.onnx
+# ...but DO track a small manifest of which weights the image needs
+!models/README.md
+!models/*.json
+
+# Submissions (regenerated)
+submissions/*.csv
+!submissions/.gitkeep
+
+# Folds / caches
+data/folds.csv
+*.npy
+*.npz
+.cache/
+lightning_logs/
+wandb/
+runs/
+outputs/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+.ipynb_checkpoints/
+.mypy_cache/
+.ruff_cache/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

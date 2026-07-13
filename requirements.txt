@@ -1,0 +1,20 @@
+# Core scoring / data
+numpy>=1.26
+pandas>=2.1
+scikit-learn>=1.4
+pyarrow>=15.0
+
+# Vision (freeze path is AGPL-free: no Albumentations)
+torch>=2.2
+torchvision>=0.17
+timm>=1.0.20           # DINOv3 ViT-L (vit_large_patch16_dinov3.lvd1689m)
+huggingface_hub>=0.24  # gated DINOv3 weight download (HF_TOKEN + accepted license)
+pillow>=10.2
+opencv-python-headless>=4.9
+
+# Training utilities
+pyyaml>=6.0
+tqdm>=4.66
+
+# Dev / test
+pytest>=8.0

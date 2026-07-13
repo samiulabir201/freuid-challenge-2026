@@ -1,0 +1,44 @@
+# Shot-2 (freeze weights): identical recipe to Shot-1, train ALL five countries.
+# Use only if Shot-1 beats Mozambique S11 floor (FREUID 0.780969) on fold 3.
+# val_fold still 3 for monitoring only — model sees Mozambique in train (full data).
+# For a pure no-val full train, set epochs to Shot-1 best_epoch+1 and ignore val selection.
+
+data_root: data/raw
+train_csv: data/raw/train_labels.csv
+folds_csv: data/folds.csv
+val_fold: 3                 # monitor only (NOT honest LOCO when train_on_all)
+train_on_all: true          # Shot-2: train on all five countries
+image_size: 518
+id_col: id
+path_col: image_path
+label_col: label
+
+backbone: vit_large_patch14_dinov2.lvd142m
+pretrained: true
+drop_rate: 0.1
+drop_path_rate: 0.1
+
+# Shot-1 best was epoch 2 (0-indexed) → train 3 epochs on full data (0..2).
+epochs: 3
+batch_size: 24
+grad_accum: 1
+lr: 5.0e-5
+backbone_lr_mult: 0.1
+weight_decay: 0.05
+warmup_epochs: 1
+loss: focal
+focal_gamma: 2.0
+label_smoothing: 0.0
+ema_decay: 0.999
+
+aug_capture: true
+aug_strength: 0.55
+
+num_workers: 8
+amp: true
+seed: 2026
+out_dir: outputs
+exp_name: shot2_vitl_full
+
+tta:
+  - none

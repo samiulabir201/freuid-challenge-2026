@@ -1,0 +1,58 @@
+# SOTA one-shot freeze run (July 2026 evidence — see report/report.md):
+# DINOv3 ViT-L/16 (LVD-1689M) frozen trunk + LoRA r=32 (NTIRE-2026 winner recipe,
+# arXiv:2604.24163) + multi-token head + dual-view capture-consistency training
+# + focal + pairwise-rank loss. Per-epoch merged EMA checkpoints ep0..ep3 are the
+# freeze artifact; inference rank-averages the last 3 with hflip TTA.
+# Trains on ALL five countries; val fold 3 (Mozambique) is monitoring ONLY.
+
+data_root: data/raw
+train_csv: data/raw/train_labels.csv
+folds_csv: data/folds.csv
+val_fold: 3                 # monitor only (contaminated when train_on_all)
+train_on_all: true
+image_size: 512             # multiple of 16 (DINOv3 RoPE); 1024 patch tokens
+id_col: id
+path_col: image_path
+label_col: label
+
+backbone: vit_large_patch16_dinov3.lvd1689m
+pretrained: true
+drop_rate: 0.1
+drop_path_rate: 0.0         # trunk is frozen; regularization = LoRA rank + dropout + augs
+head_type: multitoken       # CLS ⊕ register-mean ⊕ patch-mean
+
+lora_r: 32
+lora_alpha: 64
+lora_dropout: 0.05
+freeze_backbone: true       # full fine-tunes collapse OOD (Effort ICML'25 + FREUID reports)
+
+epochs: 4
+batch_size: 16              # paired views → 32 images per forward
+grad_accum: 1
+lr: 3.0e-4
+backbone_lr_mult: 1.0       # LoRA adapters take the full LR
+weight_decay: 0.01
+warmup_epochs: 1
+loss: focal
+focal_gamma: 2.0
+label_smoothing: 0.0
+ema_decay: 0.999
+
+rank_weight: 0.5            # RankNet AUC surrogate — metric is pure ranking
+cons_weight: 0.1            # dual-view capture-consistency (digital→recaptured axis)
+paired_views: true
+
+aug_capture: true
+aug_strength: 0.6
+
+num_workers: 8
+amp: true
+seed: 2026
+out_dir: outputs
+exp_name: sota_dinov3_lora
+grad_ckpt: false            # flip to true only if OOM
+
+tta:
+  - none
+  - hflip
+ensemble_last_k: 3          # rank-average ep1,ep2,ep3 (skip warmup epoch)
