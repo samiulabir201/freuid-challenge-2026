@@ -14,16 +14,18 @@ data/
 *.png
 !report/**/*.png
 
-# Model weights (baked into Docker image instead; large binaries)
-models/
+# Model weights (baked into Docker image / hosted on HF; large binaries).
+# NOTE: use `models/*` (not `models/`) so the negations below can re-include
+# the small tracked files — git cannot un-ignore inside a fully-excluded dir.
+models/*
 *.pt
 *.pth
 *.ckpt
 *.safetensors
 *.onnx
-# ...but DO track a small manifest of which weights the image needs
+# ...but DO track the manifest + readme that pin which weights the image needs
 !models/README.md
-!models/*.json
+!models/manifest.json
 
 # Submissions (regenerated)
 submissions/*.csv

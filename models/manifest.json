@@ -1,0 +1,72 @@
+{
+  "schema_version": 2,
+  "competition": "the-freuid-challenge-2026-ijcai-ecai",
+  "variant_default": "plain",
+  "backbone": "vit_large_patch16_dinov3.lvd1689m",
+  "image_size": 512,
+  "head_type": "multitoken",
+  "license": "DINOv3 License (weights are DINOv3 derivatives); project code is Apache-2.0",
+  "git_commit_code": "f893b73c34abbae616ca544ad38ffafa41028b6b",
+  "config": "configs/sota_dinov3_lora.yaml",
+  "weights_host": {
+    "type": "huggingface",
+    "repo": "abir221/freuid-2026-sota-dinov3-lora",
+    "url": "https://huggingface.co/abir221/freuid-2026-sota-dinov3-lora",
+    "resolve_base": "https://huggingface.co/abir221/freuid-2026-sota-dinov3-lora/resolve/main/",
+    "note": "public; uploaded before the 2026-07-13 code freeze (HF commit history is timestamped)"
+  },
+  "training": {
+    "lora": {"r": 32, "alpha": 64, "dropout": 0.05, "merged_into_trunk": true},
+    "paired_views": true,
+    "rank_weight": 0.5,
+    "cons_weight": 0.1,
+    "loss": "focal(gamma=2) + 0.5*pairwise_rank + 0.1*dual_view_consistency",
+    "epochs": 4,
+    "train_on_all": true,
+    "gpu": "NVIDIA RTX PRO 6000 Blackwell",
+    "wall_clock_hours": 3.025,
+    "monitor_note": "fold-3 (Mozambique) monitor FREUID is CONTAMINATED (train_on_all) — NOT an honest OOD estimate; reported only for tracking"
+  },
+  "inference": {
+    "weights": "ep1.pt,ep2.pt,ep3.pt",
+    "fusion": "rank_average",
+    "tta": ["none", "hflip"],
+    "load": "pretrained=False; full merged state_dict lives in each checkpoint (no Hub/network at runtime)"
+  },
+  "assets": [
+    {
+      "role": "warmup_epoch_not_in_ensemble",
+      "file": "ep0.pt",
+      "epoch": 0,
+      "image_size": 512,
+      "sha256": "7fd53e97d7cfb9223a693ec39edb6446c89000eb64d6692d08399a622548d195"
+    },
+    {
+      "role": "ensemble_member",
+      "file": "ep1.pt",
+      "epoch": 1,
+      "image_size": 512,
+      "sha256": "e2eb17035ae1e8c74ce20f4ec7909ba83c01ce339bd0290a29c002d7b8d2e73c"
+    },
+    {
+      "role": "ensemble_member",
+      "file": "ep2.pt",
+      "epoch": 2,
+      "image_size": 512,
+      "sha256": "e5052f3f483489a254ce6dedf7c3191b467ccfed87321167e740d0d3f32829ca"
+    },
+    {
+      "role": "ensemble_member",
+      "file": "ep3.pt",
+      "epoch": 3,
+      "image_size": 512,
+      "sha256": "1e4bbd3f7d470764c5c453f74822e9c14517e4684939261c891ace0d3e6bfcd1"
+    }
+  ],
+  "submission_ledger_template": {
+    "submission_csv_sha256": null,
+    "command": "docker run --rm --network none --gpus all -v /data:/data:ro -v $PWD/submissions:/submissions -e VARIANT=plain freuid:latest",
+    "image_digest": null,
+    "weight_set_id": "sota_dinov3_lora_ep1-3"
+  }
+}
