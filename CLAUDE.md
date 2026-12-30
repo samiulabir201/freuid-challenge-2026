@@ -116,3 +116,27 @@ notebooks/      EDA
 - License is **Apache-2.0** (OSI-approved, required for prize eligibility). Cite
   every pretrained model / external dataset in `report/report.md`.
 - Put scratch/EDA artifacts in `notebooks/` or the scratchpad, not the repo root.
+
+## ⭐ HARD RULE — CPU deliverable contract (added 2026-07-24; applies to EVERY Shipd project)
+
+**Goal: deliver (1) a `solution.py` that runs on CPU end-to-end in under 90 minutes with 64 GB RAM, and
+(2) the `submission.csv` it generates on the test set.** Non-negotiable characteristics:
+
+1. **Robust modeling, CPU-only.** Either fine-tune a **CPU-compatible publicly-available pretrained
+   Hugging Face base** OR train a model **from scratch** — whichever is robust for the task. If
+   fine-tuning, the chosen public base MUST fit and complete within the CPU budget. No GPU/TPU.
+2. **End-to-end on CPU.** ALL processing — data loading, preprocessing, feature extraction, training,
+   inference, submission writing — happens inside `solution.py` on CPU. Only public non-gated pretrained
+   HF bases may be downloaded for fine-tuning (subject to the ⛔ HARD PROHIBITIONS above); nothing else
+   is fetched, no custom/uploaded weights.
+3. **Valid submission.** `submission.csv` must exactly match the challenge's required columns, order,
+   row count, id set, and value ranges. Build + unit-test the writer (and a local metric replica)
+   against the training labels before trusting a score.
+4. **Training scope for submission generation.** For the final submission, `solution.py` may **fine-tune
+   / train on ALL of `train`** and then predict on `test`. Keep a leak-free / group-disjoint validation
+   split during development for honest model selection.
+
+**Operating directive: keep experimenting until the target score is reached.** If a submission is not
+close to the target, **reframe the problem and re-design the architecture** — do not keep nudging a
+design that is stuck. Iterate: measure on a leak-free local split, diagnose the weakest scored
+component, change the approach, and repeat until the target is reliably beaten within the CPU budget.

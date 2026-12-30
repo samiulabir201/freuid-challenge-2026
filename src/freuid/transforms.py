@@ -26,8 +26,10 @@ from typing import Sequence
 import cv2
 import numpy as np
 import torch
-from PIL import Image
-from torchvision.transforms import functional as TF
+
+# NOTE: PIL and torchvision are imported lazily inside `_color_jitter` (train-only).
+# The eval/inference path uses cv2 + numpy + torch only, so inference never imports
+# torchvision/PIL — avoids Colab pillow/torchvision version breakage at submit time.
 
 IMAGENET_MEAN = (0.485, 0.456, 0.406)
 IMAGENET_STD = (0.229, 0.224, 0.225)
@@ -110,6 +112,9 @@ def _shadow(img: np.ndarray) -> np.ndarray:
 
 
 def _color_jitter(img: np.ndarray, b: float, c: float, s: float) -> np.ndarray:
+    from PIL import Image  # lazy: train-only, keeps inference free of PIL/torchvision
+    from torchvision.transforms import functional as TF
+
     pil = Image.fromarray(img)
     if b:
         pil = TF.adjust_brightness(pil, 1.0 + random.uniform(-b, b))
